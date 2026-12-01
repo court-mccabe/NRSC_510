@@ -8,63 +8,39 @@
 
 > **Disclaimer:** This repository analyzes a simulated dataset built to mirror the structure of the ASCEND-IPV Biomarkers study. It contains no real participant data. No clinical interpretations should be drawn from any results produced by this code.
 
-This README documents what each script does, the order to run them, the required software, and the checkpoints that confirm each script ran correctly. It deliberately does not report analysis results; those are produced by running the code.
+This README documents what each script does, the order to run them, the required software, and the checkpoints that confirm each script ran correctly. It does not interpret results; reference values for checking a run are in [Check your run](#check-your-run-against-known-outputs).
 
 ## Project overview
 
-This project investigates whether plasma biomarker profiles and neuropsychological performance indicate elevated risk of neurological and psychological impairment in survivors of intimate partner violence-caused brain injury (IPV-BI) and whether this risk differs between acute and chronic timepoints.
+This project investigates whether plasma biomarker profiles and neuropsychological performance indicate elevated risk of neurological and psychological impairment in survivors of intimate partner violence-caused brain injury (IPV-BI), and whether this risk differs between acute and chronic timepoints. It compares three study groups: Acute/Subacute IPV-BI, Acute/Subacute non-IPV-BI, and Chronic IPV-BI.
 
-The analysis compares three study groups:
-- Acute/Subacute IPV-BI
-- Acute/Subacute non-IPV-BI
-- Chronic IPV-BI
-
-### Project goals (all milestones complete)
-
-- Build a reproducible tidyverse-based data cleaning and analysis workflow in R (Milestone 1)
-- Summarize intake characteristics across neurological and non-neurological symptom domains (Milestone 1)
-- Compare demographics, IPV-BI exposure history, injury mechanisms, symptoms, substance use, and psychiatric diagnoses across study groups using covariate-adjusted models with multiple comparison correction (Milestone 2)
-- Test for group differences across the plasma biomarker panel with limma, cross-checked with a nonparametric test, with quality control checks and visualization (Milestone 3)
-- Compare neuropsychological performance across groups, then relate the biomarker panel to neuropsychological outcomes using correlation and linear regression, first across all proteins, and then for targeted proteins and outcomes (Milestone 4)
+- **Milestone 1:** clean the data and summarize intake characteristics.
+- **Milestone 2:** compare demographics, exposure history, injury mechanisms, symptoms, substance use, and psychiatric diagnoses across groups, using covariate-adjusted models with multiple comparison correction.
+- **Milestone 3:** test every protein for group differences with limma, cross-checked with a nonparametric test, with quality control and visualization. A supplementary script draws group-colored volcano plots.
+- **Milestone 4:** compare neuropsychological performance across groups, then relate the biomarker panel to the outcomes with correlation and linear regression, first across all proteins (hypothesis generating) and then for targeted proteins and outcomes (hypothesis driven).
 
 ## Repository at a glance
 
-This project is shared in two places, and each has its own job.
+The project is shared in two places, each with its own job.
 
 | Where | What it holds |
 |---|---|
-| **GitHub** (this repository) | The R code, this README, the figures and tables the code produces, and the results workbook |
-| **Dataverse** (https://demo.borealisdata.ca/dataverse/courtmccabe) | The project proposal (PDF), the Dataverse README, the simulated dataset (v7), and the cleaned and outcome data |
+| **GitHub** (this repository) | The R code, this README, the figures and tables the code produces, and the results workbook. The folder layout is in [Repository structure](#repository-structure-and-file-naming). |
+| **Dataverse** (link above) | The project proposal (PDF), the Dataverse README, the simulated dataset (v7), and the outcome data |
 
-Folder map (details in [Repository structure and file naming](#repository-structure-and-file-naming)):
+## Run order
 
-| Folder or file | What it holds |
-|---|---|
-| `Scripts/` | The five pipeline scripts, plus earlier versions and course exercise scripts (see the [run order](#run-order-at-a-glance)) |
-| `Simulated Data/` | `IPV_cohort_simulated_v7.xlsx`, the current simulated dataset |
-| `Neuro_220_Panel.csv` | Panel annotation table (target, UniProt ID, hallmark) |
-| `.rds/` | Stored copies of the two intermediate R data files, `ipv_cohort_clean.rds` and `pairwise_results.rds` (a hidden folder on some systems because its name starts with a dot) |
-| `Outputs/correct_outputs/` | The selected final figures, tables, and `milestone4_results.xlsx` |
-| `Dataverse/` | Copies of the project proposal (PDF) and the Dataverse README that accompany the Dataverse |
-| `GITHub/` | `GITHUB.txt` (the repository link) and git settings files |
-
-## Run order at a glance
-
-The simulated v7 dataset is the input to the first script. Run the scripts in this order. Restart R between scripts so each one starts from a clean session.
+The simulated v7 dataset is the input to the first script. Run the scripts in this order, restarting R between scripts so each starts from a clean session.
 
 | Order | Script | Milestone | Needs | Produces |
 |---|---|---|---|---|
-| 1 | `Scripts/cleaning_summary_v3.R` | 1: cleaning and intake summaries | `IPV_cohort_simulated_v7.xlsx` (in `Simulated Data/`) | `ipv_cohort_clean.rds`, `intake_summary_tables.xlsx` |
+| 1 | `Scripts/cleaning_summary_v3.R` | 1: cleaning and intake summaries | `IPV_cohort_simulated_v7.xlsx` | `ipv_cohort_clean.rds`, `intake_summary_tables.xlsx` |
 | 2 | `Scripts/group_comparisons_milestone_2.R` | 2: group comparisons | `ipv_cohort_clean.rds` | Comparison tables and age boxplot |
 | 3 | `Scripts/heatmap_volcano_milestone_3_v2.R` | 3: biomarker group differences | `ipv_cohort_clean.rds`, `Neuro_220_Panel.csv` | `pairwise_results.rds`, updated `ipv_cohort_clean.rds`, figures and CSVs |
-| 4 | `Scripts/volcano_plots_group_comparison.R` | 3 (supplement, optional) | `pairwise_results.rds` | Group-colored volcano plots |
-| 5 | `Scripts/neuropsych_biomarker_milestone_4.R` | 4: neuropsychology and biomarker association | `ipv_cohort_clean.rds`, `pairwise_results.rds` | `milestone4_results.xlsx`, figures, updated `ipv_cohort_clean.rds` |
+| 3 (supplement) | `Scripts/volcano_plots_group_comparison.R` | 3: group-colored volcano plots (optional) | `pairwise_results.rds` | Group-colored volcano plots |
+| 4 | `Scripts/neuropsych_biomarker_milestone_4.R` | 4: neuropsychology and biomarker association | `ipv_cohort_clean.rds`, `pairwise_results.rds` | `milestone4_results.xlsx`, figures, updated `ipv_cohort_clean.rds` |
 
-Milestone 2 only needs the cleaned file from Milestone 1, so it does not depend on Milestones 3 and 4. Milestone 3 writes additional columns back into `ipv_cohort_clean.rds`, so re-running Milestone 1 resets that file, and Milestone 3 should then be re-run before Milestone 4. Milestone 4 needs the `pairwise_results.rds` file made by Milestone 3.
-
-The scripts read and write `ipv_cohort_clean.rds` and `pairwise_results.rds` in the project root, while this repository stores them in `.rds/`. See [Path settings](#path-settings) before running.
-
-Step numbers continue across the project (Steps 1 to 15, then Steps 16 to 35, then Steps 41 to 55). Steps 36 to 40 are not used in the final scripts.
+Milestone 2 needs only the cleaned file from Milestone 1. Milestone 3 writes extra columns back into `ipv_cohort_clean.rds`, so after re-running Milestone 1, re-run Milestone 3 before Milestone 4. Step numbers continue across scripts (Steps 1 to 15, 16 to 35, 41 to 55); Steps 36 to 40 are not used.
 
 ## Data
 
@@ -72,11 +48,7 @@ Step numbers continue across the project (Steps 1 to 15, then Steps 16 to 35, th
 
 The simulation was done before any analysis. The v7 workbook it produced is the fixed input for every script, so results do not depend on re-running the simulation.
 
-**Why the data were simulated**
-
-- The project builds and tests an analysis workflow for plasma biomarkers and neuropsychological outcomes in IPV-BI. Participant-level data from survivors of intimate partner violence are sensitive, and the real study data are not used in this project. A simulated dataset lets the full workflow be built, shared openly, and reproduced with no risk to participants.
-- A simulation with a known built-in structure lets the workflow be checked: group differences that were put into the data can be looked for, and the code can be tested from start to finish before it is pointed at real data.
-- The structure follows a real study design, so the code is directly relevant to it.
+**Why the data were simulated.** Participant-level data from survivors of intimate partner violence are sensitive, and the real study data are not used here. A simulated dataset with a known built-in structure lets the full workflow be built, tested, shared openly, and reproduced with no risk to participants, and the code can be checked from start to finish before it is pointed at real data. The structure follows a real study design, so the code is directly relevant to it.
 
 **Structure and types of data simulated**
 
@@ -106,7 +78,7 @@ The structure follows the ASCEND-IPV study protocol (BMJ Open 2025, doi:10.1136/
 | Neuropsychological tests | Score scales follow each instrument's scoring (raw, T-score, standard score, z-score). IPV-BI lowers RAVLT and TMT-B scores, with a larger effect at more than 6 lifetime events. | Direction from Makovec Knight et al. 2025; group means and SDs are SIMULATION CHOICES |
 | PCL-5, PHQ-9, NSI, TOMM | Symptom scales elevated in both groups and higher with injury burden; most participants pass TOMM Trial 2 | SIMULATION CHOICE |
 | Biomarker panel | 222 targets from the Alamar NULISAseq Neuro 220 panel | Alamar panel annotation |
-| Biomarker scale | Log2 NPQ. Each target has its own baseline mean drawn between 10.5 and 15.5 log2 units, with a within-target SD of about 1.0 to 1.5. | Output format of the NULISAseq assay; distributions are hypothesis driven |
+| Biomarker scale | Log2 NPQ. Each target has its own baseline mean drawn between 10.5 and 15.5 log2 units, with a within-target SD of about 1.0 to 1.5. | Output format of the NULISAseq assay; distributions are SIMULATION CHOICES |
 | Biomarker group effects | 21 of the 222 targets carry a built-in IPV-BI shift, larger in the acute phase than in the chronic phase. The other 201 have no built-in group difference. Values are listed in the `Panel_Targets` sheet. | Direction set by the project team and informed by Esopenko et al. 2024 (acute GFAP and UCH-L1, prolonged NfL); magnitudes are SIMULATION CHOICES |
 | Plate quality control | Eight columns for the negative control (NC), internal control (IC), and inter-plate control (IPC), built around Alamar's documented criteria: IC reads of at least 1000, IC reads within 60 to 140% of the plate median, IPC CV of at most 10%, NC mean below 3 | Alamar NULISAseqR User Guide |
 | Missing data | About 4% per neuropsychological variable, missing completely at random. The biomarker panel has no missing values. | SIMULATION CHOICE |
@@ -129,7 +101,6 @@ The structure follows the ASCEND-IPV study protocol (BMJ Open 2025, doi:10.1136/
 
 **Key attributes of the data**
 
-- **Design:** three groups (23, 23, and 20 participants, 66 in total). Group (IPV-BI or non-IPV-BI) is assigned at clinical intake.
 - **Demographics:** age, sex, gender, education, ethnicity, sexual orientation, height, weight, assailant relationship.
 - **IPV-BI exposure history:** incident type (`incident_*`), head impact mechanisms (`head_mech_*`), strangulation signs (`strang_sign_*`), historic head impact and strangulation counts, and months since the first event.
 - **Symptoms:** neurological (`neuro_sx_*`) and non-neurological (`non_neuro_sx_*`) symptoms, each with presence (No, Unknown, Yes), days to resolve, and a persistence flag.
@@ -137,7 +108,6 @@ The structure follows the ASCEND-IPV study protocol (BMJ Open 2025, doi:10.1136/
 - **Neuropsychological measures used in Milestone 4:** RAVLT total and delayed recall, TMT-A and TMT-B (T-scores), TOPF (standard score), COWA, SDMT oral and written (z-scores), WAIS PSI and WMI (standard scores), and the PCL-5, PHQ-9, and NSI totals. TOMM trials are included as a performance validity indicator. BISA and HELPS are used as exposure measures.
 - **Biomarkers:** 222 `NPQ_<target>` columns from the NULISAseq Neuro 220 panel, stored as **log2-scale NPQ** (the Milestone 3 script halts if the values do not look log2-scale). The target MSLN is excluded from modeling in Milestones 3 and 4.
 - **Plate quality control columns:** `nc_*`, `ic_*`, and `ipc_*` (negative control, internal control, and inter-plate control).
-- **Missing data:** limited to the neuropsychological measures: missing completely at random by design, about 4% per variable. The biomarker panel has no missing values.
 
 ### Previous versions of the simulated data
 
@@ -162,9 +132,9 @@ If `IPV_cohort_simulated_v5.xlsx` or `IPV_cohort_simulated_v6.xlsx` are present 
 |---|---|---|
 | `ipv_cohort_clean.rds` (stored in `.rds/`) | Milestone 1 | Cleaned and recoded cohort. Milestone 3 adds QC and adjusted p-value columns; Milestone 4 adds the `tomm_flag` validity column. |
 | `pairwise_results.rds` (stored in `.rds/`) | Milestone 3 | List of three results tables, one per group contrast, with limma and Mann-Whitney statistics. |
-| `intake_summary_tables.xlsx` (in `Outputs/correct_outputs/`) | Milestone 1 | Intake summary tables by study group. |
-| `results_<contrast>_vN.csv` (in `Outputs/correct_outputs/`) | Milestone 3 | Per-contrast biomarker results. |
-| `milestone4_results.xlsx` (in `Outputs/correct_outputs/`) | Milestone 4 | One workbook with a sheet per result set (see [Milestone 4](#milestone-4-neuropsychology-and-biomarker-association)). |
+| `intake_summary_tables.xlsx` (in `Outputs/final_outputs/`) | Milestone 1 | Intake summary tables by study group. |
+| `results_<contrast>_vN.csv` (in `Outputs/final_outputs/`) | Milestone 3 | Per-contrast biomarker results. |
+| `milestone4_results.xlsx` (in `Outputs/final_outputs/`) | Milestone 4 | One workbook with a sheet per result set (see [Milestone 4](#milestone-4-neuropsychology-and-biomarker-association)). |
 
 ## Repository structure and file naming
 
@@ -175,22 +145,19 @@ NRSC_510/
 ├── Neuro_220_Panel.csv                   # Panel annotation (hallmarks)
 ├── Simulated Data/
 │   └── IPV_cohort_simulated_v7.xlsx      # CURRENT simulated dataset
-├── .rds/                                 # Intermediate R data files
+├── .rds/                                 # Hidden folder: stored copies of the intermediate R data files
 │   ├── ipv_cohort_clean.rds              # Cleaned cohort (created by Milestone 1)
 │   └── pairwise_results.rds              # Biomarker contrast results (created by Milestone 3)
 ├── Scripts/
-│   ├── cleaning_summary_v3.R                     # Milestone 1 (current)
+│   ├── cleaning_summary_v3.R                     # Milestone 1
 │   ├── group_comparisons_milestone_2.R           # Milestone 2
-│   ├── heatmap_volcano_milestone_3_v2.R          # Milestone 3 (current)
+│   ├── heatmap_volcano_milestone_3_v2.R          # Milestone 3
 │   ├── volcano_plots_group_comparison.R          # Milestone 3 supplement (standalone)
 │   ├── neuropsych_biomarker_milestone_4.R        # Milestone 4
-│   ├── cleaning_summary.R, cleaning_summary_v2.R        # Earlier Milestone 1 versions
-│   ├── heatmap_volcano_milestone_3.R                    # Earlier Milestone 3 version
-│   └── class_demo_pca_script.r, quiz_october_*.R,       # Course exercise scripts,
-│       test workshop 3.R, test_10.23.R,                 # not part of the pipeline
-│       optional visualization code.R
+│   ├── optional visualization code.R             # Optional missingness plot by study group (standalone)
+│   └── Archive/                                  # Earlier script versions and course exercises, not part of the pipeline
 ├── Outputs/
-│   └── correct_outputs/                  # Selected final figures, tables, and exported results
+│   └── final_outputs/                    # Selected final figures, tables, and exported results
 ├── Dataverse/
 │   ├── NRSC_510_Project_Proposal.pdf     # Project proposal (also on the Dataverse)
 │   └── README_dataverse.txt              # README for the Dataverse
@@ -199,37 +166,16 @@ NRSC_510/
     └── .gitattributes, .gitignore        # Git settings
 ```
 
-Earlier simulated workbooks (`IPV_cohort_simulated.xlsx`, `_v5`, `_v6`) are listed in `.gitignore`, so they are not stored in this repository. `Outputs/correct_outputs/` holds the selected version of each file. Figures from superseded runs are kept out of the repository (`Outputs/old_outputs` is ignored), and `Outputs/.gitignore` skips some superseded volcano plots.
-
-### Path settings
-
-The scripts were written for a flat layout in which the data file and the two `.rds` files sit in the project root, and they still contain the settings below. Set them for your copy before running. `setwd()` can be removed if you open `NRSC_510.Rproj`. The other option is to copy the two `.rds` files from `.rds/` into the project root and leave those paths unchanged.
-
-| Script | Setting | As committed | For this repository layout |
-|---|---|---|---|
-| All five pipeline scripts | `setwd(...)` | `"C:/NRSC_510"` | Your project folder, or remove when using the `.Rproj` |
-| `cleaning_summary_v3.R` | `file_path` (input workbook) | `"C:/NRSC_510/IPV_cohort_simulated_v7.xlsx"` | `"Simulated Data/IPV_cohort_simulated_v7.xlsx"` |
-| `heatmap_volcano_milestone_3_v2.R` | `read_csv(...)` for the panel annotation | `"C:/NRSC_510/Neuro_220_Panel.csv"` | Path to `Neuro_220_Panel.csv` in your project root |
-| `cleaning_summary_v3.R`, `group_comparisons_milestone_2.R`, `heatmap_volcano_milestone_3_v2.R`, `neuropsych_biomarker_milestone_4.R` | `readRDS` or `saveRDS` of `ipv_cohort_clean.rds` | Project root | `.rds/ipv_cohort_clean.rds` |
-| `heatmap_volcano_milestone_3_v2.R`, `volcano_plots_group_comparison.R`, `neuropsych_biomarker_milestone_4.R` | `readRDS` or `saveRDS` of `pairwise_results.rds` | Project root | `.rds/pairwise_results.rds` |
-| `heatmap_volcano_milestone_3_v2.R`, `volcano_plots_group_comparison.R`, `neuropsych_biomarker_milestone_4.R` | `output_dir` | `"C:/NRSC_510/Outputs"` | Any output folder. The repository keeps the selected final versions in `Outputs/correct_outputs/`. |
-| `cleaning_summary_v3.R` | `saveWorkbook(...)` for `intake_summary_tables.xlsx` | Project root | Any folder you choose (stored in `Outputs/correct_outputs/` here) |
+Earlier simulated workbooks (`IPV_cohort_simulated.xlsx`, `_v5`, `_v6`) and `Outputs/old_outputs` are listed in `.gitignore`, so they are not stored here. `Outputs/final_outputs/` holds the selected version of each file.
 
 ### File naming conventions
 
-- **Contrast names** used in file names: `Acute_IPV_vs_NonIPV` (primary), `Chronic_vs_Acute_IPV` (secondary), `Chronic_IPV_vs_NonIPV` (tertiary).
-- **`_vN` suffix (Milestone 3 and the volcano supplement):** a run label that is increased by hand each run so earlier outputs are not overwritten. For any figure family, the highest `_vN` is the most recent run. Files without a suffix are the earliest runs.
-- **Milestone 3 outputs:**
-  - `pval_raw_<contrast>_vN.png` and `pval_adj_<contrast>_vN.png`: p-value histograms (raw and BH-adjusted).
-  - `volcano_primary_<contrast>_vN.png`: volcano plots at BH-adjusted p < 0.05.
-  - `volcano_exploratory_<contrast>_vN.png`: volcano plots at the looser BH-adjusted p < 0.20 threshold.
-  - `volcano_group_<contrast>_vN.png`: volcano plots colored by study group (supplement script).
-  - `heatmap_A_*`, `heatmap_B_*`, `heatmap_C_*`, `heatmap_D_*`: four heatmap variants (see [Milestone 3](#milestone-3-biomarker-group-differences)).
-  - `results_<contrast>_vN.csv`: result tables.
-- **Milestone 4 outputs** have no run label and are overwritten on re-run: `violin_cognitive.png`, `violin_psychiatric.png`, `heatmap_biomarker_cognitive.png`, `heatmap_biomarker_psychiatric.png`, `heatmap_regression_all_proteins.png`, `volcano_regression_all.png`, `volcano_regression_<group>.png`, `scatter_targeted.png`, `scatter_NPQ<protein>_<outcome>.png` (for example `scatter_NPQCST3_WAISWMI.png`), `scatter_panel_<domain>.pdf`, and `milestone4_results.xlsx`. The script creates all of these, but `Outputs/correct_outputs/` holds only some of them: `violin_cognitive.png`, `violin_psychiatric.png`, `heatmap_regression_all_proteins.png`, `volcano_regression_<group>.png`, `scatter_targeted.png`, and `milestone4_results.xlsx`.
-- **Milestone 1 and 2 tables:** `Table_1_demo.html` to `Table_7_psych.html` (intake tables) and `Categorical_demo.html`, `mechanism_comparison.html`, `non_neuro_vs_neuro.html`, `substance_use_psych.html` (group comparisons).
-- Files named `test*` and `Rplot*` are scratch outputs from development.
-- Group colors are the same in every figure: Acute IPV-BI `#E41A1C`, Acute Non-IPV-BI `#377EB8`, Chronic IPV-BI `#984EA3`.
+- **Contrast names:** `Acute_IPV_vs_NonIPV` (primary), `Chronic_vs_Acute_IPV` (secondary), `Chronic_IPV_vs_NonIPV` (tertiary).
+- **`_vN` suffix (Milestone 3 and the volcano supplement):** a run label increased by hand each run so earlier outputs are not overwritten. For each figure family, the highest `_vN` is the most recent run.
+- **Milestone 3 outputs:** `pval_raw_<contrast>_vN.png` and `pval_adj_<contrast>_vN.png` (raw and BH-adjusted p-value histograms), `volcano_primary_<contrast>_vN.png` (BH-adjusted p < 0.05), `volcano_exploratory_<contrast>_vN.png` (BH-adjusted p < 0.20), `volcano_group_<contrast>_vN.png` (colored by study group, from the supplement script), `heatmap_A_*` to `heatmap_D_*` (four heatmap variants, see [Milestone 3](#milestone-3-biomarker-group-differences)), and `results_<contrast>_vN.csv`.
+- **Milestone 4 outputs** have no run label and are overwritten on re-run: `violin_cognitive.png`, `violin_psychiatric.png`, `heatmap_regression_all_proteins.png`, `volcano_regression_<group>.png`, `scatter_targeted.png`, and `milestone4_results.xlsx`.
+- **Milestone 1 and 2 tables:** `Table_1_demo.html` to `Table_7_psych.html` (intake) and `Categorical_demo.html`, `mechanism_comparison.html`, `non_neuro_vs_neuro.html`, `substance_use_psych.html` (group comparisons).
+- **Group colors** are the same in every figure: Acute IPV-BI `#E41A1C`, Acute Non-IPV-BI `#377EB8`, Chronic IPV-BI `#984EA3`.
 
 ---
 
@@ -270,10 +216,10 @@ Versions below are those used to run the scripts. To reproduce your own record, 
 
 ## Steps to replicate
 
-1. **Install** R and RStudio (versions above).
-2. **Get the project.** Clone the repository (`git clone https://github.com/court-mccabe/NRSC_510.git`) or download it as a ZIP, so the folder layout matches [the structure above](#repository-structure-and-file-naming).
-3. **Check the data files.** `Simulated Data/IPV_cohort_simulated_v7.xlsx` and `Neuro_220_Panel.csv` (project root) come with the repository. The Dataverse linked above also holds the simulated data (v7), the cleaned and outcome data, and the project proposal. Use v7 only.
-4. **Open `NRSC_510.Rproj`** in RStudio so the working directory is the project root. Each script also sets paths near the top (`setwd("C:/NRSC_510")`, an `output_dir` line, and file locations). Update them as described in [Path settings](#path-settings), or remove `setwd()` when using the `.Rproj`.
+1. **Install** R and RStudio (versions below).
+2. **Get the project.** Clone the repository (`git clone https://github.com/court-mccabe/NRSC_510.git`) or download the ZIP, and keep the folder layout above. The simulated data and project documents are also on the Dataverse linked at the top.
+3. **Open `NRSC_510.Rproj`** in RStudio so the working directory is the project root.
+4. **Set the file paths.** Each script starts with `setwd("C:/NRSC_510")`; change it to your project folder, or delete it when using the `.Rproj`. Two input paths also need your project folder: `file_path` in `cleaning_summary_v3.R` (the workbook is in `Simulated Data/`) and the `Neuro_220_Panel.csv` path in `heatmap_volcano_milestone_3_v2.R`. Scripts write figures and tables to `Outputs/` (the `output_dir` line); the repository keeps the selected final versions in `Outputs/final_outputs/`.
 5. **Install the packages:**
 
    ```r
@@ -285,21 +231,32 @@ Versions below are those used to run the scripts. To reproduce your own record, 
    ```
 
    To match a listed version exactly, use `remotes::install_version("dplyr", "1.2.1")`.
-6. **Run the scripts in the [run order](#run-order-at-a-glance)**, restarting R between scripts (see the [known issues for Milestone 2](#known-issues-milestone-2) before running it). Source each script top to bottom (Source button, or `source("Scripts/<name>.R")`).
-7. **Check the checkpoints** for each milestone (tables in the walkthroughs below). A script that works prints its checkpoint tables, raises no unexpected warnings, and writes the files listed under "Produces".
+6. **Run the scripts in the [run order](#run-order)**, restarting R between scripts (see the [known issues for Milestone 2](#known-issues-milestone-2) first). Source each script top to bottom. Running them in order creates the two `.rds` files in the project root; to skip a step, copy the stored files from `.rds/` into the project root.
+7. **Check each milestone** against its checkpoints (tables in the walkthroughs below) and against the [known outputs](#check-your-run-against-known-outputs). A script that works prints its checkpoint tables, raises no unexpected warnings, and writes the files listed under "Produces".
 8. **Before re-running Milestone 3 or the volcano supplement,** increase `run_label` so earlier figures are kept.
-9. **Record your environment** by running `sessionInfo()` after the last script.
-
-The v7 dataset is itself a fully synthetic test dataset: it contains no real participants, every script can be run on it end to end, and the checkpoints below confirm that the structure and scale of the data are what the code expects.
 
 **How checkpoints are labelled:** **HALT** means the script stops with an error message. **WARN** means it continues and prints a warning. **PRINT** means a small table or message is shown in the console for you to confirm.
 
+## Check your run against known outputs
+
+The v7 dataset is a fully synthetic test dataset, so every script can be run end to end and compared with the values below.
+
+| After | What to check | Expected on v7 |
+|---|---|---|
+| Milestone 1 | `ipv_cohort_clean.rds` | 66 participants: 23 Acute IPV-BI, 23 Acute Non-IPV-BI, 20 Chronic IPV-BI |
+| Milestone 3 | Proteins tested | 221 (MSLN is excluded) |
+| Milestone 3 | limma hits at BH-adjusted p < 0.05 (Up / Down) | Acute IPV vs Acute Non-IPV: 11 / 0. Chronic vs Acute IPV: 68 / 83. Chronic IPV vs Acute Non-IPV: 72 / 72. |
+| Milestone 4, Step 44 | Group tests with FDR < 0.05 (within domain) | 2, both RAVLT Delayed Recall (Acute IPV-BI vs Acute Non-IPV-BI, and Acute Non-IPV-BI vs Chronic IPV-BI) |
+| Milestone 4, Steps 47 and 51 | Correlations and regression models, 221 proteins x 13 outcomes | 2,873 each. For both, 0 at FDR < 0.05 and 1 at FDR < 0.20 (CST3 with WAIS WMI). |
+
+Reference values come from the saved `results_<contrast>_v9.csv` files and `milestone4_results.xlsx`.
+
 ## Reproducibility notes
 
-- **Inputs are fixed.** All analyses use the same simulated file (`IPV_cohort_simulated_v7.xlsx`), so every user starts from identical data.
-- **Tests are deterministic with one exception.** Milestone 2, Step 12 computes Fisher's exact p-values by Monte Carlo simulation (`simulate.p.value = TRUE`). No random seed is set in the scripts, so these p-values can differ slightly between runs. Run `set.seed()` with a fixed number before Step 12 if you need identical values.
-- **Figure layout can vary.** Point jitter (Milestone 4 violin plots) and label placement (`ggrepel` in the volcano plots) are randomized, so figures can differ slightly in layout between runs while showing the same data.
-- **Environment.** The scripts were run on R 4.6.1 under Windows 11 with the package versions listed above. Other versions can change formatting and warnings. The full session record is in [Session information](#session-information).
+- **Inputs are fixed.** All analyses use the same simulated file, so every user starts from identical data.
+- **Deterministic except one step.** Milestone 2, Step 12 computes Fisher's exact p-values by Monte Carlo simulation (`simulate.p.value = TRUE`). No seed is set, so these p-values can differ slightly between runs. Run `set.seed()` with a fixed number before Step 12 for identical values.
+- **Figure layout can vary.** Point jitter (Milestone 4 violin plots) and label placement (`ggrepel` in the volcano plots) are randomized, so layout can differ slightly while showing the same data.
+- **Environment.** The scripts were run on R 4.6.1 under Windows 11 with the package versions listed above. Other versions can change formatting and warnings. To record your own environment, run `sessionInfo()` after the last script.
 
 ### Milestone 1: Cleaning and intake summaries
 
@@ -307,7 +264,7 @@ The v7 dataset is itself a fully synthetic test dataset: it contains no real par
 **Input:** `IPV_cohort_simulated_v7.xlsx`  
 **Purpose:** Import the two cohort sheets, recode variables, and summarize intake characteristics by study group. This milestone is descriptive: no group significance tests are run.
 
-**Produces:** `ipv_cohort_clean.rds` and `intake_summary_tables.xlsx`, both written by the script. The intake tables (`Table_1_demo.html` to `Table_7_psych.html`) and the missing-data plot of the neuropsychological variables (`NP_missing_data.png`) are shown in RStudio. The script does not save them, so the copies in `Outputs/correct_outputs/` were exported from the RStudio Viewer and Plots panes.
+**Produces:** `ipv_cohort_clean.rds` and `intake_summary_tables.xlsx`. The intake tables (`Table_1_demo.html` to `Table_7_psych.html`) and the missing-data plot (`NP_missing_data.png`) are shown in RStudio, and saved copies are in `Outputs/final_outputs/`.
 
 ### Milestone 2: Group comparisons
 
@@ -328,7 +285,7 @@ All multiple-comparison corrections use Benjamini-Hochberg false discovery rate 
 | 13 to 15 | Built-in | Each model call is wrapped in `tryCatch()`. A column whose model fails returns an `error` row instead of stopping the script, and these rows are removed before correction (`filter(!is.na(p.value))`). |
 | 14 | PRINT | `sapply(class)` on the symptom presence columns shows ordered factors (No < Unknown < Yes) before the ordinal models are run. |
 
-**Produces:** formatted `gt` tables and an age comparison plot, shown in RStudio. The script does not save files, so the copies in `Outputs/correct_outputs/` (`Categorical_demo.html`, `mechanism_comparison.html`, `non_neuro_vs_neuro.html`, `substance_use_psych.html`, `Age_Comparison_R.png`) were exported from the RStudio Viewer and Plots panes.
+**Produces:** formatted `gt` tables and an age comparison plot, shown in RStudio. Saved copies (`Categorical_demo.html`, `mechanism_comparison.html`, `non_neuro_vs_neuro.html`, `substance_use_psych.html`, `Age_Comparison_R.png`) are in `Outputs/final_outputs/`.
 
 #### Known issues (Milestone 2)
 
@@ -402,7 +359,7 @@ Scores are put on one scale for comparison: T-scores as (x - 50) / 10, standard 
 | 53 | HALT / PRINT | Halts if `pairwise_results.rds` is missing (run Milestone 3 first). Prints the three selected proteins with their log fold change and limma adjusted p-value, then the nine targeted results. |
 | 55 | PRINT | A closing message gives the output folder. |
 
-**Produces (Outputs/):** `violin_cognitive.png`, `violin_psychiatric.png`, `heatmap_biomarker_cognitive.png` (and `_psychiatric` when proteins qualify), `heatmap_regression_all_proteins.png`, `volcano_regression_all.png`, `volcano_regression_AcuteIPVBI.png`, `volcano_regression_AcuteNonIPVBI.png`, `volcano_regression_ChronicIPVBI.png`, `scatter_targeted.png`, one `scatter_NPQ<protein>_<outcome>.png` per plotted pair with `scatter_panel_<domain>.pdf`, and `milestone4_results.xlsx`.
+**Produces (`Outputs/final_outputs/`):** `violin_cognitive.png`, `violin_psychiatric.png`, `heatmap_regression_all_proteins.png`, `volcano_regression_<group>.png`, `scatter_targeted.png`, and `milestone4_results.xlsx`.
 
 **`milestone4_results.xlsx` sheets:** Notes, Top 10 Correlations, Cognitive Group Tests, Psychiatric Group Tests, Biomarker All Neuropsych, Biomarker Cognitive, Biomarker Psychiatric, Biomarker Exposure, Within Group Correlations, Regression Cognitive, Regression Psychiatric, Within Group Regression, Targeted Regression. The Notes sheet explains how to read each one. Every sheet is sorted by FDR with a frozen header and filters.
 
@@ -428,57 +385,6 @@ Scores are put on one scale for comparison: T-scores as (x - 50) / 10, standard 
 - In-line comments explain why an approach was chosen, particularly for clinically important decisions (for example, why "Unknown" is kept as its own category).
 - Console output is limited to checkpoints and tables that feed later steps.
 - Future extension notes are embedded at the relevant place in each script.
-
-## Session information
-
-Output of `sessionInfo()` from the R session used for these scripts (Milestones 2 and 4 packages were loaded).
-
-<details>
-<summary>Show full session information</summary>
-
-```
-R version 4.6.1 (2026-06-24 ucrt)
-Platform: x86_64-w64-mingw32/x64
-Running under: Windows 11 x64 (build 26200)
-
-Matrix products: default
-  LAPACK version 3.12.1
-
-locale:
-[1] LC_COLLATE=English_United States.utf8  LC_CTYPE=English_United States.utf8
-[3] LC_MONETARY=English_United States.utf8 LC_NUMERIC=C
-[5] LC_TIME=English_United States.utf8
-
-attached base packages:
-[1] stats     graphics  grDevices utils     datasets  methods   base
-
-other attached packages:
- [1] gt_1.3.0           broom_1.0.13       MASS_7.3-65        emmeans_2.0.4
- [5] ggrepel_0.9.8      openxlsx_4.2.9     RColorBrewer_1.1-3 ggpubr_1.0.0
- [9] lubridate_1.9.5    forcats_1.0.1      stringr_1.6.0      dplyr_1.2.1
-[13] purrr_1.2.2        readr_2.2.0        tidyr_1.3.2        tibble_3.3.1
-[17] ggplot2_4.0.3      tidyverse_2.0.0
-
-loaded via a namespace (and not attached):
- [1] gtable_0.3.6       rstatix_1.1.0      lattice_0.22-9     tzdb_0.5.0
- [5] vctrs_0.7.3        tools_4.6.1        generics_0.1.4     pkgconfig_2.0.3
- [9] pheatmap_1.0.13    Matrix_1.7-5       S7_0.2.2           lifecycle_1.0.5
-[13] compiler_4.6.1     farver_2.1.2       textshaping_1.0.5  carData_3.0-6
-[17] sass_0.4.10        htmltools_0.5.9    Formula_1.2-6      pillar_1.11.1
-[21] car_3.1-5          abind_1.4-8        nlme_3.1-169       digest_0.6.39
-[25] tidyselect_1.2.1   zip_3.0.2          mvtnorm_1.4-2      stringi_1.8.9
-[29] labeling_0.4.3     splines_4.6.1      fastmap_1.2.0      cowplot_1.2.0
-[33] grid_4.6.1         cli_3.6.6          magrittr_2.0.5     utf8_1.2.6
-[37] withr_3.0.3        scales_1.4.0       backports_1.5.1    timechange_0.4.0
-[41] estimability_2.0.0 gridExtra_2.3.1    ggsignif_0.6.4     ragg_1.5.2
-[45] hms_1.1.4          mgcv_1.9-4         rlang_1.3.0        Rcpp_1.1.2
-[49] xtable_1.8-8       glue_1.8.1         xml2_1.6.0         rstudioapi_0.19.0
-[53] R6_2.6.1           fs_2.1.0           systemfonts_1.3.2
-```
-
-</details>
-
----
 
 ## Acknowledgments
 
