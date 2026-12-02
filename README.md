@@ -26,7 +26,7 @@ The project is shared in two places, each with its own job.
 | Where | What it holds |
 |---|---|
 | **GitHub** (this repository) | The R code, this README, the figures and tables the code produces, and the results workbook. The folder layout is in [Repository structure](#repository-structure-and-file-naming). |
-| **Dataverse** (link above) | The project proposal (PDF), the Dataverse README, the simulated dataset (v7), and the outcome data |
+| **Dataverse** (link above) | The course submissions (project proposal and presentations), the simulated dataset (v7), the cleaned dataset, the outcome tables and figures, and the Dataverse README |
 
 ## Run order
 
@@ -219,7 +219,7 @@ Versions below are those used to run the scripts. To reproduce your own record, 
 1. **Install** R and RStudio (versions below).
 2. **Get the project.** Clone the repository (`git clone https://github.com/court-mccabe/NRSC_510.git`) or download the ZIP, and keep the folder layout above. The simulated data and project documents are also on the Dataverse linked at the top.
 3. **Open `NRSC_510.Rproj`** in RStudio so the working directory is the project root.
-4. **Set the file paths.** Each script starts with `setwd("C:/NRSC_510")`; change it to your project folder, or delete it when using the `.Rproj`. Two input paths also need your project folder: `file_path` in `cleaning_summary_v3.R` (the workbook is in `Simulated Data/`) and the `Neuro_220_Panel.csv` path in `heatmap_volcano_milestone_3_v2.R`. Scripts write figures and tables to `Outputs/` (the `output_dir` line); the repository keeps the selected final versions in `Outputs/final_outputs/`.
+4. **Set the file paths.** Each script contains `setwd("C:/NRSC_510")`; change it to your project folder, or delete it when using the `.Rproj`. Two input paths also need your project folder: `file_path` in `cleaning_summary_v3.R` (the workbook is in `Simulated Data/`) and the `Neuro_220_Panel.csv` path in `heatmap_volcano_milestone_3_v2.R`. Scripts write figures and tables to `Outputs/` (the `output_dir` line); the repository keeps the selected final versions in `Outputs/final_outputs/`.
 5. **Install the packages:**
 
    ```r
