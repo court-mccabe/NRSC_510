@@ -61,7 +61,7 @@ The structure follows the ASCEND-IPV study protocol (BMJ Open 2025, doi:10.1136/
 | Binary (Yes/No) | Incident type columns (non-exclusive), head impact and strangulation sign columns, psychiatric diagnoses, symptom persistence, plate quality control pass flags |
 | Nominal categories | Sex, gender, ethnicity, sexual orientation, assailant relationship |
 | Counts and totals | BISA and HELPS exposure measures, questionnaire totals (PCL-5, PHQ-9, NSI) |
-| Missing values | Neuropsychological measures only, missing completely at random by design |
+| Missing values | Neuropsychological measures, missing completely at random by design |
 
 **Parameters used.** Each parameter is recorded in the workbook's `Parameters_Sources` sheet with its source. Values with no literature source are labelled SIMULATION CHOICE. Simulated values and ranges were approximated based on consulting with Wellington lab members and referencing mTBI literature; these prompts were given to Claude Sonnet 5.5 model.
 
