@@ -81,7 +81,7 @@ The structure follows the ASCEND-IPV study protocol (BMJ Open 2025, doi:10.1136/
 | Biomarker scale | Log2 NPQ. Each target has its own baseline mean drawn between 10.5 and 15.5 log2 units, with a within-target SD of about 1.0 to 1.5. | Output format of the NULISAseq assay; distributions are SIMULATION CHOICES |
 | Biomarker group effects | 21 of the 222 targets carry a built-in IPV-BI shift, larger in the acute phase than in the chronic phase. The other 201 have no built-in group difference. Values are listed in the `Panel_Targets` sheet. | Direction set by the project team and informed by Esopenko et al. 2024 (acute GFAP and UCH-L1, prolonged NfL); magnitudes are SIMULATION CHOICES |
 | Plate quality control | Eight columns for the negative control (NC), internal control (IC), and inter-plate control (IPC), built around Alamar's documented criteria: IC reads of at least 1000, IC reads within 60 to 140% of the plate median, IPC CV of at most 10%, NC mean below 3 | Alamar NULISAseqR User Guide |
-| Missing data | About 4% per neuropsychological variable, missing completely at random. The biomarker panel has no missing values. | SIMULATION CHOICE |
+| Missing data | About 4% per neuropsychological variable, missing completely at random. | SIMULATION CHOICE |
 
 **What the simulation can and cannot support.** It supports building, testing, demonstrating, and sharing the workflow: cleaning, quality control, group comparisons, limma modeling, and correlation and regression analyses. It does not support clinical or biological conclusions. 
 
